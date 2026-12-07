@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  /*
+   * Palet: kil (zanaat/el işi) + mavi (teknoloji/AI) — açık/aydınlık sürüm
+   * (bkz. CLAUDE.md, Sabit kurallar #1). Token adları tarihsel nedenlerle
+   * korundu ama artık şunları temsil ediyor:
+   *   --pcb        = açık kil/parşömen zemin (sayfa, kart, input yüzeyi)
+   *   --silkscreen = koyu kil-kahve mürekkep (birincil metin)
+   *   --copper     = zanaat/üretim vurgusu (doygun toprak-kızılı CTA'lar)
+   *   --gold       = teknoloji/AI vurgusu (doygun mavi, Usta Bot/tahmin rozetleri)
+   * Tüm vurgu renkleri, açık zeminde okunabilirlik için (WCAG AA'ya yakın
+   * kontrast) koyulaştırıldı — jenerik "beyaz zemin + soluk pastel" görünüme
+   * kaymamak için sıcak/doygun tutuldu.
+   */
+  --pcb: #f7efe4;
+  --silkscreen: #3a2818;
+  --copper: #96502f;
+  --gold: #255f87;
+  --esd: #bb3349;
+  --flux: #b8905f;
+
+  --rarity-common: #8a5a34;
+  --rarity-uncommon: #ad2e2e;
+  --rarity-rare: #a8540f;
+  --rarity-epic: #2f6a8f;
+  --rarity-legendary: #0a5f9e;
+
+  --background: var(--pcb);
+  --foreground: var(--silkscreen);
+}
+
+@theme inline {
+  --color-pcb: var(--pcb);
+  --color-silkscreen: var(--silkscreen);
+  --color-copper: var(--copper);
+  --color-gold: var(--gold);
+  --color-esd: var(--esd);
+  --color-flux: var(--flux);
+
+  --color-rarity-common: var(--rarity-common);
+  --color-rarity-uncommon: var(--rarity-uncommon);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-epic: var(--rarity-epic);
+  --color-rarity-legendary: var(--rarity-legendary);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-display: var(--font-oswald);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+* {
+  border-color: var(--flux);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+code, .font-mono, .tabular {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--copper);
+  color: var(--pcb);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes bom-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bom-row {
+  animation: bom-row-in 180ms ease-out both;
+}
+
+@keyframes confetti-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  animation: confetti-pop 700ms ease-out forwards;
+}
+
+@keyframes bbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.bbox-in {
+  animation: bbox-in 220ms ease-out both;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pcb) 40%, transparent);
+}

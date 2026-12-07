@@ -1,0 +1,239 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Rarity {
+  COMMON
+  UNCOMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+enum PortType {
+  POWER
+  DATA
+  SIGNAL
+  GROUND
+}
+
+enum ConditionGrade {
+  PRISTINE
+  GOOD
+  WORN
+  DAMAGED
+}
+
+enum ListingStatus {
+  ACTIVE
+  SOLD
+  CANCELLED
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  username             String    @unique
+  passwordHash         String
+  displayName          String
+  bio                  String    @default("")
+  avatarSeed           String
+  level                Int       @default(1)
+  xp                   Int       @default(0)
+  createdAt            DateTime  @default(now())
+  activeGoalBlueprintId String?
+
+  activeGoalBlueprint Blueprint? @relation(fields: [activeGoalBlueprintId], references: [id])
+
+  inventoryItems InventoryItem[]
+  scanSessions   ScanSession[]
+  craftedItems   CraftedItem[]
+  listings       Listing[]
+  threads        Thread[]
+  replies        Reply[]
+  posts          Post[]
+
+  followingList Follow[] @relation("FollowerRelation")
+  followerList  Follow[] @relation("FollowingRelation")
+}
+
+model Device {
+  id                 String @id @default(cuid())
+  name               String
+  category           String
+  teardownDifficulty Int
+  avgWeightGrams     Float
+  imageUrl           String
+
+  lootEntries    LootEntry[]
+  scanSessions   ScanSession[]
+  inventoryItems InventoryItem[]
+}
+
+model Component {
+  id             String @id @default(cuid())
+  name           String
+  code           String @unique
+  rarity         Rarity
+  category       String
+  specs          Json
+  avgWeightGrams Float
+  marketValueTRY Float
+
+  lootEntries    LootEntry[]
+  inventoryItems InventoryItem[]
+  listings       Listing[]
+}
+
+model LootEntry {
+  id             String    @id @default(cuid())
+  deviceId       String
+  componentId    String
+  minQty         Int
+  maxQty         Int
+  survivalChance Float
+  portDependency PortType?
+
+  device    Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  component Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([componentId])
+}
+
+model InventoryItem {
+  id             String         @id @default(cuid())
+  userId         String
+  componentId    String
+  quantity       Int
+  sourceDeviceId String
+  salvagedAt     DateTime       @default(now())
+  conditionGrade ConditionGrade
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  component    Component @relation(fields: [componentId], references: [id])
+  sourceDevice Device    @relation(fields: [sourceDeviceId], references: [id])
+
+  @@index([userId])
+  @@index([componentId])
+}
+
+model ScanSession {
+  id           String   @id @default(cuid())
+  userId       String
+  deviceId     String
+  rolledLoot   Json
+  probeResults Json
+  createdAt    DateTime @default(now())
+  claimed      Boolean  @default(false)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device @relation(fields: [deviceId], references: [id])
+
+  @@index([userId])
+}
+
+model Blueprint {
+  id           String @id @default(cuid())
+  name         String
+  description  String
+  difficulty   Int
+  requirements Json
+  rewardXp     Int
+  tutorialUrl  String
+
+  craftedItems  CraftedItem[]
+  activeGoalFor User[]
+}
+
+model CraftedItem {
+  id          String   @id @default(cuid())
+  userId      String
+  blueprintId String
+  craftedAt   DateTime @default(now())
+  note        String   @default("")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  blueprint Blueprint @relation(fields: [blueprintId], references: [id])
+  posts     Post[]
+
+  @@index([userId])
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  sellerId    String
+  componentId String
+  quantity    Int
+  priceTRY    Float
+  status      ListingStatus @default(ACTIVE)
+  isSponsored Boolean       @default(false)
+  sponsorName String?
+  createdAt   DateTime      @default(now())
+
+  seller    User      @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  component Component @relation(fields: [componentId], references: [id])
+
+  @@index([sellerId])
+}
+
+model Thread {
+  id        String   @id @default(cuid())
+  authorId  String
+  title     String
+  body      String
+  tag       String
+  createdAt DateTime @default(now())
+
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replies Reply[]
+}
+
+model Reply {
+  id         String   @id @default(cuid())
+  threadId   String
+  authorId   String
+  body       String
+  isBotReply Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  userId        String
+  craftedItemId String
+  caption       String
+  mediaUrl      String
+  createdAt     DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  craftedItem CraftedItem @relation(fields: [craftedItemId], references: [id])
+
+  @@index([userId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("FollowerRelation", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("FollowingRelation", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+}
