@@ -1,7 +1,7 @@
 /**
  * Bileşen kategorisine göre şematik piktogram — gerçek fotoğraf yerine
- * DeviceIcon.tsx ile aynı çizgi-sembol dilini kullanır (bkz. CLAUDE.md,
- * tasarım tokenleri kuralı: fotogerçekçi görsellere kaymayın).
+ * DeviceIcon.tsx ile aynı çizgi-sembol dilini kullanır (tasarım
+ * tokenleri kuralı: fotogerçekçi görsellere kaymayın).
  */
 const ICONS: Record<string, React.ReactNode> = {
   Anahtar: (
